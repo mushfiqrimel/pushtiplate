@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PushtiPlate · Nutrition Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAF0EA;--ink:#14302A;--muted:#5B7268;--card:#FBFCF8;--line:#CFDACF;--chili:#D9482B;--leaf:#2F7D4F;--gold:#E8A91C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3","Noto Sans Bengali",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-family:"Bricolage Grotesque";font-weight:800;font-size:20px}
+.logo span{color:var(--leaf)}
+.tag{color:var(--muted);font-size:15px}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;padding:36px 0 48px}
+.hero h1{font-size:clamp(36px,5.4vw,64px);font-weight:800;letter-spacing:-.02em}
+.hero p{color:var(--muted);max-width:52ch;margin:18px 0 0;font-size:19px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:20px;margin-bottom:14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:14px;color:var(--muted);font-weight:600}
+input,select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;color:var(--ink)}
+.full{grid-column:1/-1}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.targets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.targets b{display:block;font:800 22px "Bricolage Grotesque"}
+.targets small{color:var(--muted);font-size:13px}
+.builder{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start;padding-bottom:48px}
+.builder>section>h2,.how h2{font-size:30px;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tools input{flex:1;min-width:180px;margin:0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.foods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.food{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink)}
+.food:hover{border-color:var(--leaf)}
+.food b{display:block}
+.food i{font-style:normal;color:var(--muted);font-size:14px;display:block}
+.food em{font-style:normal;color:var(--leaf);font-weight:600;font-size:14px}
+.plate{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.score{display:flex;gap:18px;align-items:center}
+.ring{position:relative;width:120px;height:120px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bg{stroke:var(--line)}
+.ring .fg{transition:stroke-dashoffset .5s,stroke .3s;stroke-linecap:round}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;font:800 34px "Bricolage Grotesque"}
+.insight{margin:0;font-size:16px}
+.split{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin:16px 0 4px}
+.split span{transition:width .4s}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted)}
+.legend s{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;text-decoration:none}
+.items{margin:16px 0;padding:0;list-style:none}
+.items li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.bar{margin:10px 0}
+.bar div.t{display:flex;justify-content:space-between;font-size:14px}
+.bar .tr{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:3px}
+.bar .tr span{display:block;height:100%;border-radius:4px;transition:width .4s}
+.gaps h3{font-size:17px;margin:18px 0 8px}
+.gap{margin:8px 0;font-size:15px}
+.gap button{margin:4px 6px 0 0;border:1px solid var(--leaf);color:var(--leaf);background:#fff;border-radius:99px;padding:4px 12px;font-size:14px}
+.empty{color:var(--muted);font-size:15px}
+.link{background:none;border:0;color:var(--leaf);text-decoration:underline;padding:0}
+.meals{margin:0 0 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.meals>span{color:var(--muted);font-size:14px}
+.items .mh{border:0;padding:12px 0 2px;color:var(--muted);font-size:14px}
+.qty input{width:56px;margin:0;padding:4px;text-align:center}
+.del{border:0;background:none;font-size:17px;cursor:pointer}
+.qty .del{width:auto;border:0;background:none}
+.ph{display:flex;justify-content:space-between;align-items:baseline}
+.cust{margin-top:16px}.cust summary{cursor:pointer;font-weight:600}.cust .form{margin-top:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:22px;max-width:380px;width:92%}
+dialog::backdrop{background:#14302a99}dialog label{margin:10px 0}
+.chk{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0;color:var(--ink);font-size:16px}.chk input{width:auto;margin:0}
+#admin h3{margin:18px 0 8px;font-size:17px}
+.how{padding:8px 0 40px}
+.how ol{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0;list-style:none;counter-reset:s;margin-top:18px}
+.how li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.how li::before{content:counter(s);font:800 26px "Bricolage Grotesque";color:var(--chili);display:block}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--muted);font-size:14px}
+@media(max-width:900px){.hero,.builder{grid-template-columns:1fr}.plate{position:static}.how ol{grid-template-columns:1fr}}
+@media(max-width:480px){.foods{grid-template-columns:1fr}.targets{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">Pushti<span>Plate</span></div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="tag">Challenge: Nutrition Intelligence</div><div id="auth"></div></div></header>
+<div id="banner" class="card" hidden style="margin-bottom:16px"></div>
+
+<div class="hero">
+  <div>
+    <h1>See what your plate is missing before you finish eating.</h1>
+    <p>Tell us about yourself, build a day of meals from everyday Bangladeshi foods, and get a nutrition score with clear, practical fixes.</p>
+  </div>
+  <div class="card">
+    <h3>Your daily targets</h3>
+    <div class="form">
+      <label>Age<input id="age" type="number" value="25" min="10" max="90"></label>
+      <label>Sex<select id="sex"><option value="m">Male</option><option value="f">Female</option></select></label>
+      <label>Weight (kg)<input id="wt" type="number" value="65" min="30" max="200"></label>
+      <label>Height (cm)<input id="ht" type="number" value="168" min="120" max="220"></label>
+      <label>Activity<select id="act"><option value="1.2">Mostly sitting</option><option value="1.375" selected>Light activity</option><option value="1.55">Moderate activity</option><option value="1.725">Very active</option></select></label>
+      <label>Goal<select id="goal"><option value="-400">Lose weight</option><option value="0" selected>Stay the same</option><option value="400">Gain weight</option></select></label>
+    </div>
+    <div class="targets" id="targets"></div>
+  </div>
+</div>
+
+<div class="builder" id="build">
+  <section>
+    <h2>Build your day</h2>
+    <div class="meals"><span>Adding to:</span><span id="meals"></span></div>
+    <p class="sub">Tap a food to add it. Change servings or remove it under “Your day”, any time.</p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search foods, e.g. dal or মাছ" aria-label="Search foods">
+      <span id="chips"></span>
+    </div>
+    <div class="foods" id="foods"></div>
+    <details class="card cust" id="cust"><summary>Can’t find a food? Add your own ingredient</summary>
+      <div class="form">
+        <label class="full">Name<input id="cn" placeholder="e.g. Home-made pitha"></label>
+        <label>Serving<input id="cu" placeholder="1 piece"></label>
+        <label>Calories (kcal)<input id="ck" type="number" min="0"></label>
+        <label>Protein (g)<input id="cp" type="number" min="0"></label>
+        <label>Carbs (g)<input id="cc" type="number" min="0"></label>
+        <label>Fat (g)<input id="cf" type="number" min="0"></label>
+        <label>Fiber (g)<input id="cfi" type="number" min="0"></label>
+        <label>Iron (mg)<input id="cfe" type="number" min="0"></label>
+        <label>Calcium (mg)<input id="cca" type="number" min="0"></label>
+        <label>Vitamin C (mg)<input id="cvc" type="number" min="0"></label>
+        <label class="full chk" id="pubrow" hidden><input type="checkbox" id="cpub"> Publish for all users in group <select id="cg" style="width:auto;margin:0"><option>Staples</option><option>Protein</option><option>Vegetables</option><option>Dairy &amp; fruit</option></select></label>
+        <button class="chip full" id="cadd" style="background:var(--ink);color:#fff">Save food</button>
+      </div>
+      <p class="sub">Leave calories empty and we will work them out from protein, carbs and fat.</p>
+      <ul class="items" id="clist"></ul>
+    </details>
+  </section>
+  <aside class="card plate" aria-live="polite">
+    <div class="ph"><h3>Your day</h3><button class="link" data-clr="1">Clear all</button></div>
+    <div class="score">
+      <div class="ring"><svg width="120" height="120" viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div id="sc">0</div></div>
+      <p class="insight" id="insight"></p>
+    </div>
+    <div class="split" id="split"></div>
+    <div class="legend"><span><s style="background:var(--chili)"></s>Protein</span><span><s style="background:var(--gold)"></s>Carbs</span><span><s style="background:var(--leaf)"></s>Fat</span></div>
+    <ul class="items" id="items"></ul>
+    <div id="bars"></div>
+    <div class="gaps" id="gaps"></div>
+  </aside>
+</div>
+
+<section class="card" id="admin" hidden style="margin-bottom:32px">
+  <h2 style="font-size:26px">Admin panel</h2>
+  <p class="sub">Changes apply to every visitor.</p>
+  <h3>Features (untick to turn off)</h3><div id="feats"></div>
+  <h3>Announcement banner</h3><div class="tools"><input id="bn" placeholder="e.g. Demo day: try the sample day!"><button class="chip" id="bsave">Save banner</button></div>
+  <h3>Add a new food for everyone</h3>
+  <div class="form">
+    <label class="full">Name (English)<input id="an" placeholder="e.g. Chicken biryani"></label>
+    <label>Bangla name (optional)<input id="abn" placeholder="চিকেন বিরিয়ানি"></label>
+    <label>Serving<input id="au" placeholder="1 plate"></label>
+    <label>Group<select id="ag"><option>Staples</option><option>Protein</option><option>Vegetables</option><option>Dairy &amp; fruit</option></select></label>
+    <label>Calories (kcal)<input id="ak" type="number" min="0"></label>
+    <label>Protein (g)<input id="ap" type="number" min="0"></label>
+    <label>Carbs (g)<input id="ac" type="number" min="0"></label>
+    <label>Fat (g)<input id="af" type="number" min="0"></label>
+    <label>Fiber (g)<input id="afi" type="number" min="0"></label>
+    <label>Iron (mg)<input id="afe" type="number" min="0"></label>
+    <label>Calcium (mg)<input id="aca" type="number" min="0"></label>
+    <label>Vitamin C (mg)<input id="avc" type="number" min="0"></label>
+    <button class="chip full" id="aadd" style="background:var(--ink);color:#fff">Add food for all users</button>
+  </div>
+  <p class="sub">Leave calories empty to calculate them from protein, carbs and fat.</p>
+  <h3>Food list (untick to hide from users)</h3><ul class="items" id="afoods" style="max-height:260px;overflow:auto"></ul>
+  </section>
+<section class="how">
+  <h2>How it works</h2>
+  <ol>
+    <li><b>We set your targets.</b> Calories come from the Mifflin-St Jeor formula, adjusted for activity and goal. Protein, fiber, iron, calcium and vitamin C follow standard daily guidelines.</li>
+    <li><b>You log what you eat.</b> The food list uses everyday Bangladeshi dishes and typical serving sizes.</li>
+    <li><b>We score and suggest.</b> Six nutrients are scored out of 100. Anything below 70% of target gets food suggestions you can add in one tap.</li>
+  </ol>
+</section>
+<dialog id="dlg"><h3>Sign in</h3>
+<label>Email<input id="le" type="email" autocomplete="username"></label>
+<label>Password<input id="lp" type="password" autocomplete="current-password"></label>
+<p id="lm" class="tag" style="color:var(--chili);margin:6px 0"></p>
+<div class="tools"><button class="chip" id="lin" style="background:var(--ink);color:#fff">Sign in</button><button class="chip" id="lup">Create account</button><button class="chip" onclick="document.getElementById('dlg').close()">Cancel</button></div>
+<p class="tag" id="demo"></p></dialog>
+<div id="toast" role="status"></div>
+<footer>Nutrient values are approximate averages for typical servings. This tool gives general guidance and is not medical advice.</footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// id, English, Bangla, serving, group, kcal, protein, carbs, fat, fiber, iron(mg), calcium(mg), vitC(mg)
+// ===== SETUP: paste your Firebase config here to turn on real accounts (see guide). null = demo mode =====
+const FB=null; // e.g. {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
+const ADMINS=["admin@demo.com"]; // emails that get the admin panel
+const F=[
+["rice","Steamed rice","ভাত","1 cup","Staples",205,4.3,45,.4,.6,.5,16,0],
+["ruti","Ruti","রুটি","1 piece","Staples",120,3.6,20,3,3,1.2,15,0],
+["khich","Lentil khichuri","খিচুড়ি","1 plate","Staples",330,12,52,8,5,3,50,3],
+["alu","Potato mash","আলু ভর্তা","½ cup","Staples",110,2,20,3,2,.7,15,10],
+["dal","Masoor dal","মসুর ডাল","1 bowl","Protein",170,12,29,1,8,3.5,30,2],
+["egg","Boiled egg","ডিম","1 egg","Protein",78,6.3,.6,5.3,0,.9,28,0],
+["chk","Chicken curry","মুরগির তরকারি","1 piece","Protein",190,20,3,11,.5,1.1,15,2],
+["rui","Rui fish curry","রুই মাছ","1 piece","Protein",150,15,3,8,0,1,50,0],
+["ilish","Hilsa fry","ইলিশ ভাজা","1 piece","Protein",200,16,0,15,0,1,60,0],
+["nut","Peanuts","চিনাবাদাম","30 g","Protein",170,7,5,14,2.4,1.3,25,0],
+["shak","Red spinach (lal shak)","লাল শাক","1 cup","Vegetables",50,4,8,.5,4,4,200,25],
+["lau","Bottle gourd (lau)","লাউ ভাজি","1 cup","Vegetables",60,1.5,8,3,2.5,.6,25,10],
+["begun","Eggplant bhorta","বেগুন ভর্তা","½ cup","Vegetables",90,2,9,6,4,.6,20,4],
+["sabji","Mixed vegetables","মিক্স সবজি","1 cup","Vegetables",100,3,14,4,4,1,40,25],
+["milk","Milk","দুধ","1 glass","Dairy & fruit",150,8,12,8,0,.1,300,0],
+["doi","Yogurt (doi)","দই","½ cup","Dairy & fruit",80,4,6,4,0,.1,150,1],
+["banana","Banana","কলা","1 piece","Dairy & fruit",105,1.3,27,.4,3,.3,6,10],
+["guava","Guava","পেয়ারা","1 piece","Dairy & fruit",68,2.6,14,1,5.4,.3,18,125],
+["mango","Mango","আম","1 cup","Dairy & fruit",100,1.4,25,.6,2.6,.3,18,60],
+["paratha","Paratha","পরোটা","1 piece","Staples",260,5,34,11,1.5,1.5,20,0],
+["bread","Bread slice","পাউরুটি","1 slice","Staples",80,2.7,15,1,.8,.9,40,0],
+["muri","Puffed rice (muri)","মুড়ি","1 cup","Staples",55,1,12,.1,.3,.4,3,0],
+["oil","Cooking oil","তেল","1 tsp","Staples",40,0,0,4.5,0,0,0,0],
+["chola","Chickpeas (chola)","ছোলা","½ cup","Protein",135,7,22,2,6,2.4,40,1],
+["beef","Beef curry","গরুর মাংস","1 piece","Protein",220,20,3,14,.5,2.2,15,1],
+["prawn","Prawn curry","চিংড়ি","5 pieces","Protein",120,18,3,4,0,1,90,1],
+["pumpkin","Pumpkin (misti kumra)","মিষ্টি কুমড়া","1 cup","Vegetables",50,2,12,.2,2.5,.9,35,12],
+["salad","Tomato and cucumber salad","সালাদ","1 cup","Vegetables",35,1.5,8,.3,2,.5,20,20],
+["orange","Orange","কমলা","1 piece","Dairy & fruit",62,1.2,15,.2,3,.1,52,70],
+["papaya","Papaya","পেঁপে","1 cup","Dairy & fruit",55,.9,14,.2,2.5,.3,30,88],
+["tea","Milk tea with sugar","দুধ চা","1 cup","Dairy & fruit",90,2.5,14,2.5,0,.1,80,0]
+].map(a=>({id:a[0],n:a[1],bn:a[2],u:a[3],g:a[4],k:a[5],p:a[6],c:a[7],f:a[8],fi:a[9],fe:a[10],ca:a[11],vc:a[12]}));
+const $=id=>document.getElementById(id);
+const MEALS=["Breakfast","Lunch","Snack","Dinner"];
+let plate={},custom=[],meal="Breakfast",group="All",clr=0,user=null,db,auth,site={features:{suggest:1,custom:1,sample:1},banner:"",hidden:[],foods:[]};
+const pool=()=>F.concat(site.foods,custom),all=()=>pool().filter(x=>!site.hidden.includes(x.id)),food=id=>pool().find(z=>z.id===id);
+const save=()=>{try{localStorage.setItem("fs",JSON.stringify({plate,custom}))}catch(e){}if(hasFB()&&user)db.collection("users").doc(user.uid).set({plate,custom}).catch(()=>{})};
+try{const s=JSON.parse(localStorage.getItem("fs")||"{}");plate=s.plate||{};custom=s.custom||[]}catch(e){}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,1800)}
+const GROUPS=["All","Staples","Protein","Vegetables","Dairy & fruit","My foods"];
+
+function targets(){
+  const a=+$("age").value||25,w=+$("wt").value||65,h=+$("ht").value||168,m=$("sex").value==="m",g=+$("goal").value;
+  let k=Math.max(1200,(10*w+6.25*h-5*a+(m?5:-161))*(+$("act").value)+g);
+  const p=w*(g<0?1.2:g>0?1.4:1),f=.28*k/9,c=(k-4*p-9*f)/4;
+  return{k,p,c,f,fi:14*k/1000,fe:m?8:(a<51?18:8),ca:a>50?1200:1000,vc:m?90:75};
+}
+function totals(){
+  const t={k:0,p:0,c:0,f:0,fi:0,fe:0,ca:0,vc:0};
+  for(const kk in plate){const x=food(kk.split("|")[1]);if(x)for(const key in t)t[key]+=x[key]*plate[kk];}
+  return t;
+}
+const M=[["k","Energy","kcal",1,1],["p","Protein","g",1,1],["c","Carbs","g",1,0],["f","Fat","g",1,0],["fi","Fiber","g",0,1],["fe","Iron","mg",0,1],["ca","Calcium","mg",0,1],["vc","Vitamin C","mg",0,1]];
+// M: key,label,unit,canBeOver,isScored
+
+function renderTargets(){
+  const T=targets();
+  $("targets").innerHTML=[["k","kcal"],["p","g protein"],["fi","g fiber"],["ca","mg calcium"]].map(([k,l])=>`<div><b>${Math.round(T[k])}</b><small>${l}</small></div>`).join("");
+}
+function renderFoods(){
+  const q=$("q").value.trim().toLowerCase();
+  const list=all().filter(x=>(group==="All"||x.g===group)&&(!q||(x.n+x.bn).toLowerCase().includes(q)));
+  $("foods").innerHTML=list.map(x=>`<button class="food" data-add="${x.id}"><b>${x.n}</b><i>${x.bn?x.bn+" · ":""}${x.u}</i><em>${x.k} kcal · ${x.p} g protein</em></button>`).join("")||'<p class="empty">No foods match. Try another word.</p>';
+}
+function renderChips(){
+  $("meals").innerHTML=MEALS.map(m=>`<button class="chip" aria-pressed="${m===meal}" data-m="${m}">${m}</button>`).join(" ");
+  $("chips").innerHTML=GROUPS.map(g=>`<button class="chip" aria-pressed="${g===group}" data-g="${g}">${g}</button>`).join(" ");
+}
+function render(){
+  const T=targets(),t=totals(),ids=Object.keys(plate);
+  const sc=M.filter(m=>m[4]).map(([k,,,])=>{const r=t[k]/T[k];return k==="k"?Math.max(0,1-Math.abs(1-r)):Math.min(1,r);});
+  const score=ids.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length*100):0;
+  $("sc").textContent=score;
+  const fg=$("fg");fg.style.strokeDashoffset=326.7*(1-score/100);
+  fg.style.stroke=score>=75?"var(--leaf)":score>=50?"var(--gold)":"var(--chili)";
+  // macro split
+  const e=t.p*4+t.c*4+t.f*9||1,pp=t.p*4/e*100,cp=t.c*4/e*100,fp=t.f*9/e*100;
+  $("split").innerHTML=`<span style="width:${pp}%;background:var(--chili)"></span><span style="width:${cp}%;background:var(--gold)"></span><span style="width:${fp}%;background:var(--leaf)"></span>`;
+  // insight
+  let msg="Add foods to see your score.";
+  if(ids.length){
+    if(t.k>T.k*1.15)msg="You are over your calorie target for the day.";
+    else if(cp>62)msg=`Carb-heavy: ${Math.round(cp)}% of calories come from carbs.`;
+    else if(pp<15)msg=`Low protein: only ${Math.round(pp)}% of calories.`;
+    else if(score>=80)msg="Well balanced. Nice work.";
+    else msg="A decent start. See the gaps below.";
+  }
+  $("insight").textContent=msg;
+  // items
+  $("items").innerHTML=ids.length?MEALS.map(m=>{const ks=ids.filter(k=>k.startsWith(m+"|"));if(!ks.length)return"";const kc=ks.reduce((a,k)=>a+food(k.split("|")[1]).k*plate[k],0);return`<li class="mh"><b>${m}</b><span>${Math.round(kc)} kcal</span></li>`+ks.map(k=>{const x=food(k.split("|")[1]);return`<li><span>${x.n}<small class="tag"> · ${x.u}</small></span><span class="qty"><button data-dec="${k}" aria-label="Less ${x.n}">−</button><input type="number" step="0.5" min="0" value="${plate[k]}" data-qty="${k}" aria-label="Servings of ${x.n}"><button data-inc="${k}" aria-label="More ${x.n}">+</button><button class="del" data-del="${k}" aria-label="Remove ${x.n}" title="Remove">🗑</button></span></li>`}).join("")}).join(""):`<li class="empty">Your day is empty. Tap a food${site.features.sample?', or <button class="link" id="sample">try a sample day</button>':""}.</li>`;
+  const sb=$("sample");if(sb)sb.onclick=sample;
+  // bars
+  $("bars").innerHTML=M.map(([k,l,u,over])=>{
+    const r=t[k]/T[k],w=Math.min(100,r*100);
+    const col=r<.7?"var(--chili)":(over&&r>1.15)?"var(--gold)":"var(--leaf)";
+    return`<div class="bar"><div class="t"><span>${l}</span><span>${Math.round(t[k])} / ${Math.round(T[k])} ${u}</span></div><div class="tr"><span style="width:${w}%;background:${col}"></span></div></div>`;
+  }).join("");
+  // gaps
+  let g="";
+  if(ids.length&&site.features.suggest){
+    const low=M.filter(m=>["p","fi","fe","ca","vc"].includes(m[0])&&t[m[0]]/T[m[0]]<.7);
+    g=low.map(([k,l,u])=>{
+      const best=all().filter(x=>!Object.keys(plate).some(k=>k.endsWith("|"+x.id))&&x.k<=350&&x[k]>0).sort((a,b)=>b[k]/b.k-a[k]/a.k).slice(0,2);
+      return`<div class="gap"><b>${l}</b> is at ${Math.round(t[k]/T[k]*100)}% of target.<br>${best.map(x=>`<button data-add="${x.id}">+ ${x.n} (${Math.round(x[k]*10)/10} ${u})</button>`).join("")}</div>`;
+    }).join("");
+    g=g?`<h3>Fill the gaps</h3>${g}`:'<h3>No big gaps</h3><p class="empty">Every key nutrient is above 70% of target.</p>';
+  }
+  $("gaps").innerHTML=g;
+}
+function sample(){plate={};[["Breakfast","egg",2],["Breakfast","ruti",2],["Breakfast","banana",1],["Lunch","rice",1.5],["Lunch","dal",1],["Lunch","rui",1],["Lunch","shak",1],["Snack","guava",1],["Snack","milk",1],["Dinner","rice",1],["Dinner","chk",1],["Dinner","sabji",1]].forEach(([m,i,q])=>plate[m+"|"+i]=q);save();render();}
+function renderCustom(){$("clist").innerHTML=custom.map(x=>`<li><span>${x.n} <small class="tag">· ${x.k} kcal</small></span><button class="del" data-cdel="${x.id}" aria-label="Delete ${x.n}">🗑</button></li>`).join("")}
+function addCustom(){
+  const v=i=>parseFloat($(i).value)||0,n=$("cn").value.trim(),p=v("cp"),c=v("cc"),f=v("cf"),k=v("ck")||4*p+4*c+9*f;
+  if(!n||!k){toast("Enter a name and calories (or macros)");return}
+  const o={id:"c"+Date.now(),n,bn:"My food",u:$("cu").value.trim()||"1 serving",g:"My foods",k:Math.round(k),p,c,f,fi:v("cfi"),fe:v("cfe"),ca:v("cca"),vc:v("cvc")};if(isAdmin()&&$("cpub").checked){o.g=$("cg").value;o.bn="Featured";site.foods.push(o);saveSite()}else custom.push(o);
+  ["cn","cu","ck","cp","cc","cf","cfi","cfe","cca","cvc"].forEach(i=>$(i).value="");
+  save();group=o.g;renderChips();renderFoods();renderCustom();toast("Saved. Tap it to add it to your day.");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.add){const k=meal+"|"+d.add;plate[k]=(plate[k]||0)+1;toast("Added "+food(d.add).n+" to "+meal)}
+  else if(d.inc)plate[d.inc]+=.5;
+  else if(d.dec){plate[d.dec]-=.5;if(plate[d.dec]<=0)delete plate[d.dec]}
+  else if(d.del){delete plate[d.del];toast("Removed")}
+  else if(d.clr){if(!Object.keys(plate).length)return;if(!clr){clr=1;b.textContent="Tap again to clear";setTimeout(()=>{clr=0;b.textContent="Clear all"},3000);return}clr=0;b.textContent="Clear all";plate={};toast("Day cleared")}
+  else if(d.cdel){custom=custom.filter(x=>x.id!==d.cdel);for(const k in plate)if(k.split("|")[1]===d.cdel)delete plate[k];renderFoods();renderCustom()}
+  else if(d.g){group=d.g;renderChips();renderFoods();return}
+  else if(d.m){meal=d.m;renderChips();return}
+  else return;
+  save();render();
+});
+document.addEventListener("change",e=>{const k=e.target.dataset.qty;if(!k)return;const v=parseFloat(e.target.value);if(v>0)plate[k]=v;else delete plate[k];save();render()});
+$("q").addEventListener("input",renderFoods);
+["age","sex","wt","ht","act","goal"].forEach(i=>$(i).addEventListener("input",()=>{renderTargets();render();}));
+renderTargets();renderChips();renderFoods();renderCustom();$("cadd").onclick=addCustom;render();
+const hasFB=()=>FB&&window.firebase,isAdmin=()=>user&&ADMINS.includes(user.email);
+const L={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const FEATS={suggest:"Gap suggestions",custom:"Add-your-own foods",sample:"Sample day button"};
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function loadSite(){
+  try{if(hasFB()){const d=await db.collection("config").doc("site").get();if(d.exists)site={...site,...d.data()}}else site={...site,...L.get("fs_site",{})}}catch(e){}
+  applySite();
+}
+async function saveSite(){
+  try{if(hasFB())await db.collection("config").doc("site").set(site);else L.set("fs_site",site);toast("Saved")}catch(e){toast("Not saved: "+e.message)}
+  applySite();
+}
+function applySite(){
+  $("banner").textContent=site.banner;$("banner").hidden=!site.banner;$("cust").hidden=!site.features.custom;
+  $("auth").innerHTML=user?`<span class="tag">${user.email}${isAdmin()?" · <b>Admin</b>":""}</span><button class="chip" data-out="1">Sign out</button>`:'<button class="chip" data-in="1">Sign in</button>';
+  $("admin").hidden=!isAdmin();$("pubrow").hidden=!isAdmin();
+  if(isAdmin()){
+    $("feats").innerHTML=Object.entries(FEATS).map(([k,l])=>`<label class="chk"><input type="checkbox" data-feat="${k}" ${site.features[k]?"checked":""}>${l}</label>`).join("");
+    if(document.activeElement!==$("bn"))$("bn").value=site.banner||"";
+    $("afoods").innerHTML=F.concat(site.foods).map(x=>`<li><label class="chk"><input type="checkbox" data-vis="${x.id}" ${site.hidden.includes(x.id)?"":"checked"}>${x.n}</label>${site.foods.some(z=>z.id===x.id)?`<button class="del" data-adel="${x.id}" aria-label="Delete ${x.n}">🗑</button>`:""}</li>`).join("");
+  }
+  renderChips();renderFoods();render();
+}
+async function loadUserData(){
+  if(!hasFB()||!user)return;
+  try{const d=await db.collection("users").doc(user.uid).get();if(d.exists){plate=d.data().plate||plate;custom=d.data().custom||custom}}catch(e){}
+}
+async function doAuth(create){
+  const e=$("le").value.trim().toLowerCase(),p=$("lp").value;$("lm").textContent="";
+  if(!e||p.length<6){$("lm").textContent="Enter an email and a password of at least 6 characters.";return}
+  try{
+    if(hasFB()){const c=create?await auth.createUserWithEmailAndPassword(e,p):await auth.signInWithEmailAndPassword(e,p);user={email:c.user.email,uid:c.user.uid}}
+    else{
+      const us=L.get("fs_users",{});if(!us["admin@demo.com"])us["admin@demo.com"]=await sha("admin123");
+      const h=await sha(p);
+      if(create){if(us[e])throw Error("This email already has an account.");us[e]=h}else if(us[e]!==h)throw Error("Wrong email or password.");
+      L.set("fs_users",us);user={email:e,uid:e};L.set("fs_session",user);
+    }
+    $("dlg").close();await loadUserData();applySite();toast("Signed in")
+  }catch(err){$("lm").textContent=err.message}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.in){$("lm").textContent="";$("dlg").showModal()}
+  else if(d.out){if(hasFB())auth.signOut();L.set("fs_session",null);user=null;applySite();toast("Signed out")}
+  else if(d.adel){site.foods=site.foods.filter(x=>x.id!==d.adel);saveSite()}
+});
+document.addEventListener("change",e=>{const d=e.target.dataset;
+  if(d.feat){site.features[d.feat]=e.target.checked?1:0;saveSite()}
+  else if(d.vis){site.hidden=e.target.checked?site.hidden.filter(i=>i!==d.vis):site.hidden.concat(d.vis);saveSite()}
+});
+function addAdminFood(){
+  const v=i=>parseFloat($(i).value)||0,n=$("an").value.trim(),p=v("ap"),c=v("ac"),f=v("af"),k=v("ak")||4*p+4*c+9*f;
+  if(!n||!k){toast("Enter a name and calories (or macros)");return}
+  site.foods.push({id:"a"+Date.now(),n,bn:$("abn").value.trim(),u:$("au").value.trim()||"1 serving",g:$("ag").value,k:Math.round(k),p,c,f,fi:v("afi"),fe:v("afe"),ca:v("aca"),vc:v("avc")});
+  ["an","abn","au","ak","ap","ac","af","afi","afe","aca","avc"].forEach(i=>$(i).value="");
+  group=$("ag").value;saveSite();toast("Added for all users");
+}
+$("aadd").onclick=addAdminFood;
+$("lin").onclick=()=>doAuth(0);$("lup").onclick=()=>doAuth(1);
+$("bsave").onclick=()=>{site.banner=$("bn").value.trim();saveSite()};
+$("demo").textContent=hasFB()?"":"Demo mode: accounts are stored only in this browser.";
+if(hasFB()){firebase.initializeApp(FB);auth=firebase.auth();db=firebase.firestore();auth.onAuthStateChanged(u=>{user=u?{email:u.email,uid:u.uid}:null;loadUserData().then(applySite)})}else user=L.get("fs_session",null);
+loadSite();
+</script>
+</body>
+</html>
